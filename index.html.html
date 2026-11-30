@@ -1,0 +1,2510 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#10b981" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="My Tracker" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%2310b981'/%3E%3Ctext x='50' y='66' font-size='54' text-anchor='middle' fill='white'%3E%E2%9C%93%3C/text%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%2310b981'/%3E%3Ctext x='50' y='66' font-size='54' text-anchor='middle' fill='white'%3E%E2%9C%93%3C/text%3E%3C/svg%3E" />
+  <title>Student Dashboard — Step 16</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+    };
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 flex items-center justify-center p-4 transition-colors">
+  <main class="w-full max-w-md bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 p-6 transition-colors">
+    <!-- 1. Header, Theme Toggle & Mode Total -->
+    <header class="flex items-center justify-between gap-3 mb-4">
+      <div>
+        <div class="flex items-center gap-2">
+          <h1 id="app-title" class="text-xl font-bold text-slate-900 dark:text-white">Expense Tracker</h1>
+          <button
+            id="theme-toggle"
+            type="button"
+            aria-label="Toggle dark mode"
+            class="text-xs font-medium px-2 py-1 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors cursor-pointer"
+          >
+            🌙 Dark
+          </button>
+        </div>
+        <p id="app-subtitle" class="text-sm text-slate-500 dark:text-slate-400">Step 16: Reports &amp; task reminders</p>
+      </div>
+
+      <!-- Expense Total Box -->
+      <div id="expense-total-box" class="text-right bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 rounded-xl px-4 py-2 shrink-0">
+        <span id="total-label" class="block text-xs font-medium text-emerald-700 dark:text-emerald-300 uppercase tracking-wide">Total</span>
+        <span id="total-amount" class="text-lg font-bold text-emerald-800 dark:text-emerald-200">0.00</span>
+      </div>
+
+      <!-- Study Total Box -->
+      <div id="study-total-box" class="hidden text-right bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-200 dark:border-indigo-800 rounded-xl px-4 py-2 shrink-0">
+        <span class="block text-xs font-medium text-indigo-700 dark:text-indigo-300 uppercase tracking-wide">Studied</span>
+        <span id="study-total-time" class="text-lg font-bold text-indigo-800 dark:text-indigo-200">0m</span>
+      </div>
+
+      <!-- Habit Total Box -->
+      <div id="habit-total-box" class="hidden text-right bg-amber-50 dark:bg-amber-950/60 border border-amber-200 dark:border-amber-800 rounded-xl px-4 py-2 shrink-0">
+        <span class="block text-xs font-medium text-amber-700 dark:text-amber-300 uppercase tracking-wide">Today</span>
+        <span id="habit-total-count" class="text-lg font-bold text-amber-800 dark:text-amber-200">0/0</span>
+      </div>
+
+      <!-- Task Total Box -->
+      <div id="task-total-box" class="hidden text-right bg-sky-50 dark:bg-sky-950/60 border border-sky-200 dark:border-sky-800 rounded-xl px-4 py-2 shrink-0">
+        <span class="block text-xs font-medium text-sky-700 dark:text-sky-300 uppercase tracking-wide">Done</span>
+        <span id="task-total-count" class="text-lg font-bold text-sky-800 dark:text-sky-200">0/0</span>
+      </div>
+
+      <!-- Screen Time Total Box -->
+      <div id="screen-total-box" class="hidden text-right bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800 rounded-xl px-4 py-2 shrink-0">
+        <span class="block text-xs font-medium text-rose-700 dark:text-rose-300 uppercase tracking-wide">Today</span>
+        <span id="screen-total-time" class="text-lg font-bold text-rose-800 dark:text-rose-200">0m</span>
+      </div>
+
+      <!-- Reports Badge Box -->
+      <div id="reports-total-box" class="hidden text-right bg-teal-50 dark:bg-teal-950/60 border border-teal-200 dark:border-teal-800 rounded-xl px-4 py-2 shrink-0">
+        <span class="block text-xs font-medium text-teal-700 dark:text-teal-300 uppercase tracking-wide">Summary</span>
+        <span id="reports-period-badge" class="text-sm font-bold text-teal-800 dark:text-teal-200">Weekly</span>
+      </div>
+    </header>
+
+    <!-- Daily Unfinished Task Reminder Banner -->
+    <div id="daily-reminder-banner" class="hidden mb-4 bg-sky-50 dark:bg-sky-950/50 border border-sky-200 dark:border-sky-800 rounded-xl p-3 flex items-start justify-between gap-2">
+      <div class="min-w-0">
+        <p id="daily-reminder-text" class="text-xs font-medium text-sky-900 dark:text-sky-100"></p>
+        <p id="daily-reminder-list" class="text-[11px] text-sky-700 dark:text-sky-300 truncate mt-0.5"></p>
+      </div>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button
+          id="reminder-view-tasks-btn"
+          type="button"
+          class="text-[11px] font-semibold text-white bg-sky-600 hover:bg-sky-700 px-2.5 py-1 rounded-md transition-colors cursor-pointer"
+        >
+          Tasks
+        </button>
+        <button
+          id="reminder-dismiss-btn"
+          type="button"
+          class="text-[11px] font-medium text-sky-700 dark:text-sky-300 hover:bg-sky-100 dark:hover:bg-sky-900/50 px-2 py-1 rounded-md transition-colors cursor-pointer"
+        >
+          Dismiss
+        </button>
+      </div>
+    </div>
+
+    <!-- Mode Switcher Tabs -->
+    <nav class="grid grid-cols-3 gap-1 p-1 mb-5 bg-slate-100 dark:bg-slate-800 rounded-xl">
+      <button
+        id="tab-expense"
+        type="button"
+        class="py-1.5 text-[11px] font-semibold rounded-lg transition-colors cursor-pointer bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm"
+      >
+        💸 Spend
+      </button>
+      <button
+        id="tab-study"
+        type="button"
+        class="py-1.5 text-[11px] font-semibold rounded-lg transition-colors cursor-pointer text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200"
+      >
+        📚 Study
+      </button>
+      <button
+        id="tab-habit"
+        type="button"
+        class="py-1.5 text-[11px] font-semibold rounded-lg transition-colors cursor-pointer text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200"
+      >
+        ✅ Habits
+      </button>
+      <button
+        id="tab-task"
+        type="button"
+        class="py-1.5 text-[11px] font-semibold rounded-lg transition-colors cursor-pointer text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200"
+      >
+        📝 Tasks
+      </button>
+      <button
+        id="tab-screen"
+        type="button"
+        class="py-1.5 text-[11px] font-semibold rounded-lg transition-colors cursor-pointer text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200"
+      >
+        📱 Screen
+      </button>
+      <button
+        id="tab-reports"
+        type="button"
+        class="py-1.5 text-[11px] font-semibold rounded-lg transition-colors cursor-pointer text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200"
+      >
+        📊 Reports
+      </button>
+    </nav>
+
+    <!-- ================= EXPENSE TRACKER VIEW ================= -->
+    <div id="expense-view">
+      <!-- Budget Limit & Progress Bar -->
+      <section class="mb-5 bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800 rounded-xl p-3.5">
+        <div class="flex items-center justify-between gap-2 mb-2">
+          <label for="budget-input" class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+            Budget Limit
+          </label>
+          <input
+            id="budget-input"
+            type="number"
+            step="1"
+            min="1"
+            placeholder="e.g., 1000"
+            class="w-28 text-right rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-1 text-xs font-semibold text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500"
+          />
+        </div>
+        <div class="w-full h-2.5 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden mb-1.5">
+          <div
+            id="budget-bar"
+            class="h-full bg-emerald-500 rounded-full transition-all duration-300"
+            style="width: 0%"
+          ></div>
+        </div>
+        <p id="budget-status" class="text-xs text-slate-500 dark:text-slate-400">
+          Set a budget above to track how much you have left.
+        </p>
+      </section>
+
+      <!-- Category Breakdown Chart -->
+      <section id="chart-section" class="mb-5 bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800 rounded-xl p-3.5 hidden">
+        <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">
+          Spending by Category
+        </h2>
+        <div class="relative h-44">
+          <canvas id="category-chart"></canvas>
+        </div>
+      </section>
+
+      <!-- Expense Input Form -->
+      <form id="expense-form" class="space-y-3 mb-6">
+        <div class="grid grid-cols-3 gap-3">
+          <div class="col-span-2">
+            <label for="expense-name" class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
+              What did you spend on?
+            </label>
+            <input
+              id="expense-name"
+              type="text"
+              placeholder="e.g., Coffee, Bus ticket"
+              class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-sm text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500"
+              required
+            />
+          </div>
+
+          <div>
+            <label for="expense-date" class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
+              Date
+            </label>
+            <input
+              id="expense-date"
+              type="date"
+              class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-2.5 py-2 text-sm text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500"
+              required
+            />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="expense-amount" class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
+              Amount
+            </label>
+            <input
+              id="expense-amount"
+              type="number"
+              step="0.01"
+              min="0.01"
+              placeholder="e.g., 50"
+              class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-sm text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500"
+              required
+            />
+          </div>
+
+          <div>
+            <label for="expense-category" class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
+              Category
+            </label>
+            <select
+              id="expense-category"
+              class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-sm text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500"
+            >
+              <option value="Food">Food</option>
+              <option value="Transport">Transport</option>
+              <option value="Study">Study</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+        </div>
+
+        <p id="error-msg" class="text-xs text-rose-600 dark:text-rose-400 hidden"></p>
+
+        <button
+          type="submit"
+          class="w-full bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white font-medium text-sm py-2.5 rounded-lg transition-colors cursor-pointer"
+        >
+          Add Expense
+        </button>
+      </form>
+
+      <!-- Search, Sort, Category Filter & Expense List -->
+      <section>
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+            Recent Expenses
+          </h2>
+          <div id="filter-bar" class="flex flex-wrap gap-1">
+            <button type="button" data-filter="All" class="filter-btn text-xs font-medium px-2.5 py-1 rounded-full transition-colors cursor-pointer bg-slate-900 text-white">All</button>
+            <button type="button" data-filter="Food" class="filter-btn text-xs font-medium px-2.5 py-1 rounded-full transition-colors cursor-pointer bg-slate-100 text-slate-600 hover:bg-slate-200">Food</button>
+            <button type="button" data-filter="Transport" class="filter-btn text-xs font-medium px-2.5 py-1 rounded-full transition-colors cursor-pointer bg-slate-100 text-slate-600 hover:bg-slate-200">Transport</button>
+            <button type="button" data-filter="Study" class="filter-btn text-xs font-medium px-2.5 py-1 rounded-full transition-colors cursor-pointer bg-slate-100 text-slate-600 hover:bg-slate-200">Study</button>
+            <button type="button" data-filter="Other" class="filter-btn text-xs font-medium px-2.5 py-1 rounded-full transition-colors cursor-pointer bg-slate-100 text-slate-600 hover:bg-slate-200">Other</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2 mb-3">
+          <input
+            id="search-input"
+            type="search"
+            placeholder="Search expenses..."
+            class="col-span-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-1.5 text-xs text-slate-800 dark:text-slate-100 focus:outline-none focus:bg-white dark:focus:bg-slate-900 focus:ring-2 focus:ring-emerald-500"
+          />
+          <select
+            id="sort-select"
+            class="rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-2 py-1.5 text-xs text-slate-700 dark:text-slate-200 focus:outline-none focus:bg-white dark:focus:bg-slate-900 focus:ring-2 focus:ring-emerald-500"
+          >
+            <option value="newest">Newest first</option>
+            <option value="highest">Highest amount</option>
+            <option value="lowest">Lowest amount</option>
+          </select>
+        </div>
+
+        <ul id="expense-list" class="divide-y divide-slate-100 dark:divide-slate-800"></ul>
+        <p id="empty-state" class="text-sm text-slate-400 dark:text-slate-500 text-center py-6 bg-slate-50 dark:bg-slate-800/40 rounded-xl border border-dashed border-slate-200 dark:border-slate-800">
+          No expenses yet. Add your first one above!
+        </p>
+
+        <!-- Export & Clear All Controls -->
+        <div id="clear-controls" class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2 hidden">
+          <button
+            id="export-csv-btn"
+            type="button"
+            class="text-xs font-medium text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/60 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 px-3 py-1.5 rounded-lg transition-colors cursor-pointer"
+          >
+            Export CSV
+          </button>
+
+          <div class="flex items-center gap-2">
+            <button
+              id="clear-btn"
+              type="button"
+              class="text-xs font-medium text-slate-500 dark:text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 px-2.5 py-1.5 rounded-lg hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors cursor-pointer"
+            >
+              Clear All
+            </button>
+            <div id="clear-confirm-group" class="hidden flex items-center gap-2">
+              <span class="text-xs text-slate-500 dark:text-slate-400">Delete all?</span>
+              <button
+                id="confirm-clear-btn"
+                type="button"
+                class="text-xs font-medium text-white bg-rose-600 hover:bg-rose-700 px-2.5 py-1 rounded-md transition-colors cursor-pointer"
+              >
+                Yes, clear
+              </button>
+              <button
+                id="cancel-clear-btn"
+                type="button"
+                class="text-xs font-medium text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 px-2.5 py-1 rounded-md transition-colors cursor-pointer"
+              >
+                Cancel
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ================= STUDY TRACKER VIEW ================= -->
+    <div id="study-view" class="hidden">
+      <!-- Daily Study Goal & Progress Bar -->
+      <section class="mb-5 bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800 rounded-xl p-3.5">
+        <div class="flex items-center justify-between gap-2 mb-2">
+          <label for="study-goal-input" class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+            Daily Goal (mins)
+          </label>
+          <input
+            id="study-goal-input"
+            type="number"
+            step="5"
+            min="5"
+            placeholder="e.g., 60"
+            class="w-24 text-right rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-1 text-xs font-semibold text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+          />
+        </div>
+        <div class="w-full h-2.5 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden mb-1.5">
+          <div
+            id="study-goal-bar"
+            class="h-full bg-indigo-500 rounded-full transition-all duration-300"
+            style="width: 0%"
+          ></div>
+        </div>
+        <p id="study-goal-status" class="text-xs text-slate-500 dark:text-slate-400">
+          Log study minutes today to fill your daily goal.
+        </p>
+      </section>
+
+      <!-- Live Study Timer -->
+      <section class="mb-5 bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-200 dark:border-indigo-900 rounded-xl p-3.5">
+        <div class="flex items-center justify-between gap-2 mb-2">
+          <span class="text-xs font-semibold uppercase tracking-wider text-indigo-700 dark:text-indigo-300">
+            Live Timer
+          </span>
+          <div class="inline-flex rounded-lg bg-white/80 dark:bg-slate-900/70 p-0.5 border border-indigo-200 dark:border-indigo-800">
+            <button
+              id="timer-mode-stopwatch"
+              type="button"
+              class="text-[11px] font-medium px-2 py-0.5 rounded-md transition-colors cursor-pointer bg-indigo-600 text-white"
+            >
+              Stopwatch
+            </button>
+            <button
+              id="timer-mode-pomodoro"
+              type="button"
+              class="text-[11px] font-medium px-2 py-0.5 rounded-md transition-colors cursor-pointer text-indigo-700 dark:text-indigo-300"
+            >
+              Pomodoro 25m
+            </button>
+          </div>
+        </div>
+        <div class="flex items-center justify-between gap-3">
+          <div>
+            <span id="timer-display" class="text-2xl font-bold tabular-nums text-indigo-900 dark:text-indigo-100">
+              00:00
+            </span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button
+              id="timer-start-btn"
+              type="button"
+              class="text-xs font-medium text-white bg-indigo-600 hover:bg-indigo-700 px-3 py-1.5 rounded-lg transition-colors cursor-pointer"
+            >
+              Start
+            </button>
+            <button
+              id="timer-stop-btn"
+              type="button"
+              class="hidden text-xs font-medium text-emerald-700 dark:text-emerald-300 bg-emerald-100 dark:bg-emerald-950/70 hover:bg-emerald-200 dark:hover:bg-emerald-900/70 px-3 py-1.5 rounded-lg transition-colors cursor-pointer"
+            >
+              Stop &amp; Log
+            </button>
+            <button
+              id="timer-reset-btn"
+              type="button"
+              class="hidden text-xs font-medium text-slate-600 dark:text-slate-300 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700 px-2.5 py-1.5 rounded-lg transition-colors cursor-pointer"
+            >
+              Reset
+            </button>
+          </div>
+        </div>
+        <p id="timer-done-msg" class="hidden mt-2 text-xs font-medium text-emerald-700 dark:text-emerald-300"></p>
+      </section>
+      <!-- Study Breakdown Chart -->
+      <section id="study-chart-section" class="mb-5 bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800 rounded-xl p-3.5 hidden">
+        <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">
+          Time by Subject
+        </h2>
+        <div class="relative h-44">
+          <canvas id="study-chart"></canvas>
+        </div>
+      </section>
+
+      <form id="study-form" class="space-y-3 mb-6">
+        <div>
+          <label for="study-subject" class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
+            Subject or Topic
+          </label>
+          <input
+            id="study-subject"
+            type="text"
+            placeholder="e.g., Python Loops, Physics Ch. 3, Linux"
+            class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-sm text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+            required
+          />
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="study-minutes" class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
+              Minutes Studied
+            </label>
+            <input
+              id="study-minutes"
+              type="number"
+              min="1"
+              step="1"
+              placeholder="e.g., 45"
+              class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-sm text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+              required
+            />
+          </div>
+
+          <div>
+            <label for="study-date" class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
+              Date
+            </label>
+            <input
+              id="study-date"
+              type="date"
+              class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-2.5 py-2 text-sm text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+              required
+            />
+          </div>
+        </div>
+
+        <p id="study-error-msg" class="text-xs text-rose-600 dark:text-rose-400 hidden"></p>
+
+        <button
+          type="submit"
+          class="w-full bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 text-white font-medium text-sm py-2.5 rounded-lg transition-colors cursor-pointer"
+        >
+          Log Study Session
+        </button>
+      </form>
+
+      <section>
+        <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-3">
+          Study Sessions
+        </h2>
+        <ul id="study-list" class="divide-y divide-slate-100 dark:divide-slate-800"></ul>
+        <p id="study-empty-state" class="text-sm text-slate-400 dark:text-slate-500 text-center py-6 bg-slate-50 dark:bg-slate-800/40 rounded-xl border border-dashed border-slate-200 dark:border-slate-800">
+          No study sessions yet. Log your first one above!
+        </p>
+        <!-- Study Export & Clear All Controls -->
+        <div id="study-clear-controls" class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2 hidden">
+          <button
+            id="export-study-csv-btn"
+            type="button"
+            class="text-xs font-medium text-indigo-700 dark:text-indigo-300 bg-indigo-50 dark:bg-indigo-950/60 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 px-3 py-1.5 rounded-lg transition-colors cursor-pointer"
+          >
+            Export CSV
+          </button>
+
+          <div class="flex items-center gap-2">
+            <button
+              id="study-clear-btn"
+              type="button"
+              class="text-xs font-medium text-slate-500 dark:text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 px-2.5 py-1.5 rounded-lg hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors cursor-pointer"
+            >
+              Clear All
+            </button>
+            <div id="study-clear-confirm-group" class="hidden flex items-center gap-2">
+              <span class="text-xs text-slate-500 dark:text-slate-400">Delete all?</span>
+              <button
+                id="study-confirm-clear-btn"
+                type="button"
+                class="text-xs font-medium text-white bg-rose-600 hover:bg-rose-700 px-2.5 py-1 rounded-md transition-colors cursor-pointer"
+              >
+                Yes, clear
+              </button>
+              <button
+                id="study-cancel-clear-btn"
+                type="button"
+                class="text-xs font-medium text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 px-2.5 py-1 rounded-md transition-colors cursor-pointer"
+              >
+                Cancel
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+    <!-- ================= HABIT TRACKER VIEW ================= -->
+    <div id="habit-view" class="hidden">
+      <form id="habit-form" class="flex gap-2 mb-5">
+        <input
+          id="habit-name"
+          type="text"
+          placeholder="Add a daily habit (e.g., Read 20 mins)"
+          class="flex-1 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-sm text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500"
+          required
+        />
+        <button
+          type="submit"
+          class="bg-amber-600 hover:bg-amber-700 active:bg-amber-800 text-white font-medium text-sm px-4 py-2 rounded-lg transition-colors cursor-pointer shrink-0"
+        >
+          Add
+        </button>
+      </form>
+
+      <section>
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+            Daily Habits
+          </h2>
+          <span id="habit-progress-text" class="text-xs text-slate-500 dark:text-slate-400">0% done today</span>
+        </div>
+        <ul id="habit-list" class="divide-y divide-slate-100 dark:divide-slate-800"></ul>
+        <p id="habit-empty-state" class="text-sm text-slate-400 dark:text-slate-500 text-center py-6 bg-slate-50 dark:bg-slate-800/40 rounded-xl border border-dashed border-slate-200 dark:border-slate-800">
+          No habits yet. Add a daily habit above!
+        </p>
+      </section>
+    </div>
+    <!-- ================= TASK LIST VIEW ================= -->
+    <div id="task-view" class="hidden">
+      <form id="task-form" class="flex gap-2 mb-5">
+        <input
+          id="task-title"
+          type="text"
+          placeholder="Add a task (e.g., Finish math homework)"
+          class="flex-1 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-sm text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-sky-500"
+          required
+        />
+        <button
+          type="submit"
+          class="bg-sky-600 hover:bg-sky-700 active:bg-sky-800 text-white font-medium text-sm px-4 py-2 rounded-lg transition-colors cursor-pointer shrink-0"
+        >
+          Add
+        </button>
+      </form>
+
+      <section>
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+            Your Tasks
+          </h2>
+          <span id="task-summary-text" class="text-xs text-slate-500 dark:text-slate-400">0 remaining</span>
+        </div>
+        <ul id="task-list" class="divide-y divide-slate-100 dark:divide-slate-800"></ul>
+        <p id="task-empty-state" class="text-sm text-slate-400 dark:text-slate-500 text-center py-6 bg-slate-50 dark:bg-slate-800/40 rounded-xl border border-dashed border-slate-200 dark:border-slate-800">
+          No tasks yet. Add your first task above!
+        </p>
+      </section>
+    </div>
+    <!-- ================= SCREEN TIME VIEW ================= -->
+    <div id="screen-view" class="hidden">
+      <p class="text-xs text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2 mb-4">
+        Browsers can't read your phone's system Screen Time automatically—log your daily app usage from Digital Wellbeing or Screen Time here to track your limit.
+      </p>
+
+      <!-- Daily Screen Limit & Progress Bar -->
+      <section class="mb-5 bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800 rounded-xl p-3.5">
+        <div class="flex items-center justify-between gap-2 mb-2">
+          <label for="screen-limit-input" class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+            Daily Limit (hours)
+          </label>
+          <input
+            id="screen-limit-input"
+            type="number"
+            step="0.5"
+            min="0.5"
+            placeholder="e.g., 3"
+            class="w-24 text-right rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-1 text-xs font-semibold text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-rose-500 focus:border-rose-500"
+          />
+        </div>
+        <div class="w-full h-2.5 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden mb-1.5">
+          <div
+            id="screen-limit-bar"
+            class="h-full bg-rose-500 rounded-full transition-all duration-300"
+            style="width: 0%"
+          ></div>
+        </div>
+        <p id="screen-limit-status" class="text-xs text-slate-500 dark:text-slate-400">
+          Log mobile usage today to track against your daily limit.
+        </p>
+      </section>
+
+      <form id="screen-form" class="space-y-3 mb-6">
+        <div class="grid grid-cols-3 gap-3">
+          <div class="col-span-2">
+            <label for="screen-app" class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
+              App or Activity
+            </label>
+            <input
+              id="screen-app"
+              type="text"
+              placeholder="e.g., YouTube, Instagram, Gaming"
+              class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-sm text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-rose-500 focus:border-rose-500"
+              required
+            />
+          </div>
+
+          <div>
+            <label for="screen-date" class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
+              Date
+            </label>
+            <input
+              id="screen-date"
+              type="date"
+              class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-2.5 py-2 text-sm text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-rose-500 focus:border-rose-500"
+              required
+            />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="screen-hours" class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
+              Hours
+            </label>
+            <input
+              id="screen-hours"
+              type="number"
+              min="0"
+              max="24"
+              step="1"
+              value="0"
+              class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-sm text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-rose-500 focus:border-rose-500"
+            />
+          </div>
+
+          <div>
+            <label for="screen-minutes" class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
+              Minutes
+            </label>
+            <input
+              id="screen-minutes"
+              type="number"
+              min="0"
+              max="59"
+              step="1"
+              value="30"
+              class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-sm text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-rose-500 focus:border-rose-500"
+            />
+          </div>
+        </div>
+
+        <p id="screen-error-msg" class="text-xs text-rose-600 dark:text-rose-400 hidden"></p>
+
+        <button
+          type="submit"
+          class="w-full bg-rose-600 hover:bg-rose-700 active:bg-rose-800 text-white font-medium text-sm py-2.5 rounded-lg transition-colors cursor-pointer"
+        >
+          Log Screen Time
+        </button>
+      </form>
+
+      <section>
+        <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-3">
+          Mobile Usage Log
+        </h2>
+        <ul id="screen-list" class="divide-y divide-slate-100 dark:divide-slate-800"></ul>
+        <p id="screen-empty-state" class="text-sm text-slate-400 dark:text-slate-500 text-center py-6 bg-slate-50 dark:bg-slate-800/40 rounded-xl border border-dashed border-slate-200 dark:border-slate-800">
+          No mobile usage logged yet.
+        </p>
+      </section>
+    </div>
+    <!-- ================= REPORTS VIEW ================= -->
+    <div id="reports-view" class="hidden space-y-5">
+      <!-- Sample Data Banner + Period Switcher -->
+      <div class="flex items-center justify-between gap-2 bg-teal-50/70 dark:bg-teal-950/30 border border-teal-200 dark:border-teal-900 rounded-xl px-3 py-2">
+        <span class="text-xs text-teal-800 dark:text-teal-200">Want to see an example report?</span>
+        <button
+          id="load-sample-btn"
+          type="button"
+          class="text-xs font-semibold text-white bg-teal-600 hover:bg-teal-700 px-2.5 py-1 rounded-md transition-colors cursor-pointer shrink-0"
+        >
+          Load Example Data
+        </button>
+      </div>
+
+      <!-- Period Switcher -->
+      <div class="flex items-center justify-between gap-2">
+        <span class="text-xs font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+          Report Period
+        </span>
+        <div class="inline-flex rounded-lg bg-slate-100 dark:bg-slate-800 p-1">
+          <button
+            id="report-weekly-btn"
+            type="button"
+            class="text-xs font-semibold px-3 py-1 rounded-md transition-colors cursor-pointer bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm"
+          >
+            This Week (7d)
+          </button>
+          <button
+            id="report-monthly-btn"
+            type="button"
+            class="text-xs font-semibold px-3 py-1 rounded-md transition-colors cursor-pointer text-slate-500 dark:text-slate-400"
+          >
+            This Month
+          </button>
+        </div>
+      </div>
+
+      <!-- Expense Report Card -->
+      <section class="bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800 rounded-xl p-4">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-xs font-semibold uppercase tracking-wider text-emerald-700 dark:text-emerald-300">
+            💸 Spending Report
+          </h2>
+          <span id="report-expense-total" class="text-sm font-bold text-slate-900 dark:text-white">0.00</span>
+        </div>
+        <div id="report-expense-breakdown" class="space-y-2.5"></div>
+      </section>
+
+      <!-- Study Report Card -->
+      <section class="bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800 rounded-xl p-4">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-xs font-semibold uppercase tracking-wider text-indigo-700 dark:text-indigo-300">
+            📚 Study Report
+          </h2>
+          <span id="report-study-total" class="text-sm font-bold text-slate-900 dark:text-white">0m</span>
+        </div>
+        <div id="report-study-breakdown" class="space-y-2.5"></div>
+      </section>
+
+      <!-- Digital Wellbeing (Mobile) Report Card -->
+      <section class="bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800 rounded-xl p-4">
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <div>
+            <h2 class="text-xs font-semibold uppercase tracking-wider text-rose-700 dark:text-rose-300">
+              📱 Digital Wellbeing
+            </h2>
+            <p id="report-screen-avg" class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Avg: 0m / day</p>
+          </div>
+          <span id="report-screen-total" class="text-sm font-bold text-slate-900 dark:text-white">0m</span>
+        </div>
+        <div id="report-screen-breakdown" class="space-y-2.5"></div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    const STORAGE_KEY = 'beginner_expense_tracker_v1';
+    const BUDGET_KEY = 'beginner_expense_tracker_budget_v1';
+    const THEME_KEY = 'beginner_expense_tracker_theme_v1';
+    const STUDY_KEY = 'beginner_study_tracker_v1';
+    const MODE_KEY = 'beginner_tracker_active_mode_v1';
+    const STUDY_GOAL_KEY = 'beginner_study_goal_v1';
+    const HABIT_KEY = 'beginner_habit_tracker_v1';
+    const TASK_KEY = 'beginner_task_list_v1';
+    const SCREEN_KEY = 'beginner_screen_time_v1';
+    const SCREEN_LIMIT_KEY = 'beginner_screen_limit_v1';
+    const REMINDER_DISMISS_KEY = 'beginner_task_reminder_dismissed_v1';
+    const SEED_KEY = 'beginner_tracker_seeded_v1';
+
+    function getTodayISO() {
+      const now = new Date();
+      const year = now.getFullYear();
+      const month = String(now.getMonth() + 1).padStart(2, '0');
+      const day = String(now.getDate()).padStart(2, '0');
+      return `${year}-${month}-${day}`;
+    }
+
+    function formatShortDate(isoDate) {
+      if (!isoDate) return '';
+      const parts = isoDate.split('-');
+      if (parts.length !== 3) return isoDate;
+      const dateObj = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+      return dateObj.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+    }
+
+    function formatMinutes(totalMins) {
+      const hrs = Math.floor(totalMins / 60);
+      const mins = totalMins % 60;
+      if (hrs === 0) return `${mins}m`;
+      if (mins === 0) return `${hrs}h`;
+      return `${hrs}h ${mins}m`;
+    }
+
+    // Load & save helpers (wrapped in try/catch for safety)
+    function loadJSON(key, fallback) {
+      try {
+        const saved = localStorage.getItem(key);
+        return saved ? JSON.parse(saved) : fallback;
+      } catch (err) {
+        return fallback;
+      }
+    }
+
+    function saveJSON(key, value) {
+      try {
+        localStorage.setItem(key, JSON.stringify(value));
+      } catch (err) {}
+    }
+
+    function loadBudget() {
+      try {
+        const saved = localStorage.getItem(BUDGET_KEY);
+        const parsed = parseFloat(saved);
+        return !isNaN(parsed) && parsed > 0 ? parsed : 1000;
+      } catch (err) {
+        return 1000;
+      }
+    }
+
+    function saveBudget(value) {
+      try {
+        localStorage.setItem(BUDGET_KEY, String(value));
+      } catch (err) {}
+    }
+
+    function loadTheme() {
+      try {
+        return localStorage.getItem(THEME_KEY) === 'dark';
+      } catch (err) {
+        return false;
+      }
+    }
+
+    function saveTheme(dark) {
+      try {
+        localStorage.setItem(THEME_KEY, dark ? 'dark' : 'light');
+      } catch (err) {}
+    }
+
+    function loadMode() {
+      try {
+        const saved = localStorage.getItem(MODE_KEY);
+        if (['study', 'habit', 'task', 'screen', 'reports'].includes(saved)) return saved;
+        return 'expense';
+      } catch (err) {
+        return 'expense';
+      }
+    }
+
+    function saveMode(mode) {
+      try {
+        localStorage.setItem(MODE_KEY, mode);
+      } catch (err) {}
+    }
+
+    function loadStudyGoal() {
+      try {
+        const saved = localStorage.getItem(STUDY_GOAL_KEY);
+        const parsed = parseInt(saved, 10);
+        return !isNaN(parsed) && parsed >= 5 ? parsed : 60;
+      } catch (err) {
+        return 60;
+      }
+    }
+
+    function saveStudyGoal(value) {
+      try {
+        localStorage.setItem(STUDY_GOAL_KEY, String(value));
+      } catch (err) {}
+    }
+
+    function loadScreenLimit() {
+      try {
+        const saved = localStorage.getItem(SCREEN_LIMIT_KEY);
+        const parsed = parseFloat(saved);
+        return !isNaN(parsed) && parsed > 0 ? parsed : 3;
+      } catch (err) {
+        return 3;
+      }
+    }
+
+    function saveScreenLimit(value) {
+      try {
+        localStorage.setItem(SCREEN_LIMIT_KEY, String(value));
+      } catch (err) {}
+    }
+
+    // State
+    let expenses = loadJSON(STORAGE_KEY, []);
+    let studySessions = loadJSON(STUDY_KEY, []);
+    let habits = loadJSON(HABIT_KEY, []);
+    let tasks = loadJSON(TASK_KEY, []);
+    let screenLogs = loadJSON(SCREEN_KEY, []);
+    let screenLimitHours = loadScreenLimit();
+    let reportPeriod = 'weekly';
+    let budget = loadBudget();
+    let isDark = loadTheme();
+    let activeMode = loadMode();
+    let activeFilter = 'All';
+    let searchQuery = '';
+    let sortBy = 'newest';
+    let editingId = null;
+    let studyGoal = loadStudyGoal();
+    const POMODORO_SECONDS = 25 * 60;
+    let timerMode = 'stopwatch';
+    let timerSeconds = 0;
+    let timerInterval = null;
+    let categoryChart = null;
+    let studyChart = null;
+
+    // Badge & chart colors
+    const categoryColors = {
+      Food: 'bg-amber-100 text-amber-800 dark:bg-amber-950/70 dark:text-amber-300',
+      Transport: 'bg-sky-100 text-sky-800 dark:bg-sky-950/70 dark:text-sky-300',
+      Study: 'bg-violet-100 text-violet-800 dark:bg-violet-950/70 dark:text-violet-300',
+      Other: 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300',
+    };
+
+    const chartColors = {
+      Food: '#f59e0b',
+      Transport: '#0ea5e9',
+      Study: '#8b5cf6',
+      Other: '#64748b',
+    };
+
+    // Shared & Mode elements
+    const appTitle = document.getElementById('app-title');
+    const themeToggle = document.getElementById('theme-toggle');
+    const tabExpense = document.getElementById('tab-expense');
+    const tabStudy = document.getElementById('tab-study');
+    const expenseView = document.getElementById('expense-view');
+    const studyView = document.getElementById('study-view');
+    const expenseTotalBox = document.getElementById('expense-total-box');
+    const studyTotalBox = document.getElementById('study-total-box');
+    const tabHabit = document.getElementById('tab-habit');
+    const habitView = document.getElementById('habit-view');
+    const habitTotalBox = document.getElementById('habit-total-box');
+    const habitForm = document.getElementById('habit-form');
+    const habitNameInput = document.getElementById('habit-name');
+    const habitList = document.getElementById('habit-list');
+    const habitEmptyState = document.getElementById('habit-empty-state');
+    const habitTotalCount = document.getElementById('habit-total-count');
+    const habitProgressText = document.getElementById('habit-progress-text');
+    const tabTask = document.getElementById('tab-task');
+    const taskView = document.getElementById('task-view');
+    const taskTotalBox = document.getElementById('task-total-box');
+    const taskForm = document.getElementById('task-form');
+    const taskTitleInput = document.getElementById('task-title');
+    const taskList = document.getElementById('task-list');
+    const taskEmptyState = document.getElementById('task-empty-state');
+    const taskTotalCount = document.getElementById('task-total-count');
+    const taskSummaryText = document.getElementById('task-summary-text');
+    const tabScreen = document.getElementById('tab-screen');
+    const screenView = document.getElementById('screen-view');
+    const screenTotalBox = document.getElementById('screen-total-box');
+    const screenTotalTime = document.getElementById('screen-total-time');
+    const screenLimitInput = document.getElementById('screen-limit-input');
+    const screenLimitBar = document.getElementById('screen-limit-bar');
+    const screenLimitStatus = document.getElementById('screen-limit-status');
+    const screenForm = document.getElementById('screen-form');
+    const screenAppInput = document.getElementById('screen-app');
+    const screenDateInput = document.getElementById('screen-date');
+    const screenHoursInput = document.getElementById('screen-hours');
+    const screenMinutesInput = document.getElementById('screen-minutes');
+    const screenErrorMsg = document.getElementById('screen-error-msg');
+    const screenList = document.getElementById('screen-list');
+    const screenEmptyState = document.getElementById('screen-empty-state');
+    const tabReports = document.getElementById('tab-reports');
+    const reportsView = document.getElementById('reports-view');
+    const reportsTotalBox = document.getElementById('reports-total-box');
+    const reportsPeriodBadge = document.getElementById('reports-period-badge');
+    const reportWeeklyBtn = document.getElementById('report-weekly-btn');
+    const reportMonthlyBtn = document.getElementById('report-monthly-btn');
+    const reportExpenseTotal = document.getElementById('report-expense-total');
+    const reportExpenseBreakdown = document.getElementById('report-expense-breakdown');
+    const reportStudyTotal = document.getElementById('report-study-total');
+    const reportStudyBreakdown = document.getElementById('report-study-breakdown');
+    const reportScreenTotal = document.getElementById('report-screen-total');
+    const reportScreenAvg = document.getElementById('report-screen-avg');
+    const reportScreenBreakdown = document.getElementById('report-screen-breakdown');
+    const loadSampleBtn = document.getElementById('load-sample-btn');
+    const dailyReminderBanner = document.getElementById('daily-reminder-banner');
+    const dailyReminderText = document.getElementById('daily-reminder-text');
+    const dailyReminderList = document.getElementById('daily-reminder-list');
+    const reminderViewTasksBtn = document.getElementById('reminder-view-tasks-btn');
+    const reminderDismissBtn = document.getElementById('reminder-dismiss-btn');
+
+    screenLimitInput.value = screenLimitHours;
+    screenDateInput.value = getTodayISO();
+
+    // Expense elements
+    const form = document.getElementById('expense-form');
+    const nameInput = document.getElementById('expense-name');
+    const dateInput = document.getElementById('expense-date');
+    const amountInput = document.getElementById('expense-amount');
+    const categoryInput = document.getElementById('expense-category');
+    const errorMsg = document.getElementById('error-msg');
+    const expenseList = document.getElementById('expense-list');
+    const emptyState = document.getElementById('empty-state');
+    const totalLabel = document.getElementById('total-label');
+    const totalAmount = document.getElementById('total-amount');
+    const filterButtons = document.querySelectorAll('.filter-btn');
+    const searchInput = document.getElementById('search-input');
+    const sortSelect = document.getElementById('sort-select');
+    const budgetInput = document.getElementById('budget-input');
+    const budgetBar = document.getElementById('budget-bar');
+    const budgetStatus = document.getElementById('budget-status');
+    const chartSection = document.getElementById('chart-section');
+    const chartCanvas = document.getElementById('category-chart');
+    const clearControls = document.getElementById('clear-controls');
+    const exportCsvBtn = document.getElementById('export-csv-btn');
+    const clearBtn = document.getElementById('clear-btn');
+    const clearConfirmGroup = document.getElementById('clear-confirm-group');
+    const confirmClearBtn = document.getElementById('confirm-clear-btn');
+    const cancelClearBtn = document.getElementById('cancel-clear-btn');
+
+    // Study elements
+    const studyForm = document.getElementById('study-form');
+    const studySubjectInput = document.getElementById('study-subject');
+    const studyMinutesInput = document.getElementById('study-minutes');
+    const studyDateInput = document.getElementById('study-date');
+    const studyErrorMsg = document.getElementById('study-error-msg');
+    const studyList = document.getElementById('study-list');
+    const studyEmptyState = document.getElementById('study-empty-state');
+    const studyTotalTime = document.getElementById('study-total-time');
+    const studyGoalInput = document.getElementById('study-goal-input');
+    const studyGoalBar = document.getElementById('study-goal-bar');
+    const studyGoalStatus = document.getElementById('study-goal-status');
+    const timerDisplay = document.getElementById('timer-display');
+    const timerStartBtn = document.getElementById('timer-start-btn');
+    const timerStopBtn = document.getElementById('timer-stop-btn');
+    const timerResetBtn = document.getElementById('timer-reset-btn');
+    const timerModeStopwatchBtn = document.getElementById('timer-mode-stopwatch');
+    const timerModePomodoroBtn = document.getElementById('timer-mode-pomodoro');
+    const timerDoneMsg = document.getElementById('timer-done-msg');
+    const studyChartSection = document.getElementById('study-chart-section');
+    const studyChartCanvas = document.getElementById('study-chart');
+    const studyClearControls = document.getElementById('study-clear-controls');
+    const exportStudyCsvBtn = document.getElementById('export-study-csv-btn');
+    const studyClearBtn = document.getElementById('study-clear-btn');
+    const studyClearConfirmGroup = document.getElementById('study-clear-confirm-group');
+    const studyConfirmClearBtn = document.getElementById('study-confirm-clear-btn');
+    const studyCancelClearBtn = document.getElementById('study-cancel-clear-btn');
+
+    studyGoalInput.value = studyGoal;
+
+    budgetInput.value = budget;
+    dateInput.value = getTodayISO();
+    studyDateInput.value = getTodayISO();
+
+    function applyTheme() {
+      if (isDark) {
+        document.documentElement.classList.add('dark');
+        themeToggle.textContent = '☀️ Light';
+      } else {
+        document.documentElement.classList.remove('dark');
+        themeToggle.textContent = '🌙 Dark';
+      }
+      if (categoryChart) {
+        categoryChart.options.plugins.legend.labels.color = isDark ? '#cbd5e1' : '#475569';
+        categoryChart.data.datasets[0].borderColor = isDark ? '#1e293b' : '#f8fafc';
+        categoryChart.update();
+      }
+      if (studyChart) {
+        studyChart.options.plugins.legend.labels.color = isDark ? '#cbd5e1' : '#475569';
+        studyChart.data.datasets[0].borderColor = isDark ? '#1e293b' : '#f8fafc';
+        studyChart.update();
+      }
+    }
+
+    function applyMode() {
+      const activeTabClasses = 'py-2 text-[11px] font-semibold rounded-lg transition-colors cursor-pointer bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm';
+      const inactiveTabClasses = 'py-2 text-[11px] font-semibold rounded-lg transition-colors cursor-pointer text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200';
+
+      expenseView.classList.add('hidden');
+      studyView.classList.add('hidden');
+      habitView.classList.add('hidden');
+      taskView.classList.add('hidden');
+      screenView.classList.add('hidden');
+      reportsView.classList.add('hidden');
+      expenseTotalBox.classList.add('hidden');
+      studyTotalBox.classList.add('hidden');
+      habitTotalBox.classList.add('hidden');
+      taskTotalBox.classList.add('hidden');
+      screenTotalBox.classList.add('hidden');
+      reportsTotalBox.classList.add('hidden');
+      tabExpense.className = inactiveTabClasses;
+      tabStudy.className = inactiveTabClasses;
+      tabHabit.className = inactiveTabClasses;
+      tabTask.className = inactiveTabClasses;
+      tabScreen.className = inactiveTabClasses;
+      tabReports.className = inactiveTabClasses;
+
+      if (activeMode === 'study') {
+        appTitle.textContent = 'Study Tracker';
+        studyView.classList.remove('hidden');
+        studyTotalBox.classList.remove('hidden');
+        tabStudy.className = activeTabClasses;
+      } else if (activeMode === 'habit') {
+        appTitle.textContent = 'Habit Tracker';
+        habitView.classList.remove('hidden');
+        habitTotalBox.classList.remove('hidden');
+        tabHabit.className = activeTabClasses;
+      } else if (activeMode === 'task') {
+        appTitle.textContent = 'Task List';
+        taskView.classList.remove('hidden');
+        taskTotalBox.classList.remove('hidden');
+        tabTask.className = activeTabClasses;
+      } else if (activeMode === 'screen') {
+        appTitle.textContent = 'Screen Time';
+        screenView.classList.remove('hidden');
+        screenTotalBox.classList.remove('hidden');
+        tabScreen.className = activeTabClasses;
+      } else if (activeMode === 'reports') {
+        appTitle.textContent = 'Reports';
+        reportsView.classList.remove('hidden');
+        reportsTotalBox.classList.remove('hidden');
+        tabReports.className = activeTabClasses;
+        renderReports();
+      } else {
+        appTitle.textContent = 'Expense Tracker';
+        expenseView.classList.remove('hidden');
+        expenseTotalBox.classList.remove('hidden');
+        tabExpense.className = activeTabClasses;
+      }
+    }
+
+    // ---- EXPENSE FUNCTIONS ----
+    function deleteExpense(id) {
+      expenses = expenses.filter((item) => item.id !== id);
+      if (editingId === id) editingId = null;
+      saveJSON(STORAGE_KEY, expenses);
+      renderExpenses();
+    }
+
+    function exportToCSV() {
+      if (expenses.length === 0) return;
+
+      const escapeCell = (val) => `"${String(val ?? '').replace(/"/g, '""')}"`;
+      const header = ['Date', 'Name', 'Category', 'Amount'];
+      const rows = expenses.map((item) => [
+        escapeCell(item.date || ''),
+        escapeCell(item.name),
+        escapeCell(item.category),
+        item.amount.toFixed(2),
+      ]);
+
+      const csvContent = [header.join(','), ...rows.map((r) => r.join(','))].join('\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `expenses_${getTodayISO()}.csv`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+    }
+
+    function updateFilterButtons() {
+      filterButtons.forEach((btn) => {
+        const isSelected = btn.dataset.filter === activeFilter;
+        if (isSelected) {
+          btn.className = 'filter-btn text-xs font-medium px-2.5 py-1 rounded-full transition-colors cursor-pointer bg-slate-900 dark:bg-emerald-500 text-white';
+        } else {
+          btn.className = 'filter-btn text-xs font-medium px-2.5 py-1 rounded-full transition-colors cursor-pointer bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700';
+        }
+      });
+    }
+
+    function updateBudgetBar(overallTotal) {
+      if (!budget || budget <= 0) {
+        budgetBar.style.width = '0%';
+        budgetBar.className = 'h-full bg-slate-300 dark:bg-slate-600 rounded-full transition-all duration-300';
+        budgetStatus.textContent = 'Enter a budget greater than 0 to track your limit.';
+        budgetStatus.className = 'text-xs text-slate-500 dark:text-slate-400';
+        return;
+      }
+
+      const percent = Math.min((overallTotal / budget) * 100, 100);
+      const remaining = budget - overallTotal;
+      budgetBar.style.width = `${percent}%`;
+
+      if (remaining < 0) {
+        budgetBar.className = 'h-full bg-rose-500 rounded-full transition-all duration-300';
+        budgetStatus.textContent = `Over budget by ${Math.abs(remaining).toFixed(2)} (${((overallTotal / budget) * 100).toFixed(0)}% used)`;
+        budgetStatus.className = 'text-xs font-medium text-rose-600 dark:text-rose-400';
+      } else if (percent >= 80) {
+        budgetBar.className = 'h-full bg-amber-500 rounded-full transition-all duration-300';
+        budgetStatus.textContent = `${remaining.toFixed(2)} left of ${budget.toFixed(2)} (${percent.toFixed(0)}% used)`;
+        budgetStatus.className = 'text-xs font-medium text-amber-700 dark:text-amber-400';
+      } else {
+        budgetBar.className = 'h-full bg-emerald-500 rounded-full transition-all duration-300';
+        budgetStatus.textContent = `${remaining.toFixed(2)} left of ${budget.toFixed(2)} (${percent.toFixed(0)}% used)`;
+        budgetStatus.className = 'text-xs text-slate-600 dark:text-slate-300';
+      }
+    }
+
+    function updateChart() {
+      if (expenses.length === 0 || typeof Chart === 'undefined') {
+        chartSection.classList.add('hidden');
+        if (categoryChart) {
+          categoryChart.destroy();
+          categoryChart = null;
+        }
+        return;
+      }
+
+      chartSection.classList.remove('hidden');
+
+      const totalsByCategory = { Food: 0, Transport: 0, Study: 0, Other: 0 };
+      expenses.forEach((item) => {
+        const key = totalsByCategory.hasOwnProperty(item.category) ? item.category : 'Other';
+        totalsByCategory[key] += item.amount;
+      });
+
+      const labels = Object.keys(totalsByCategory).filter((k) => totalsByCategory[k] > 0);
+      const data = labels.map((k) => totalsByCategory[k]);
+      const colors = labels.map((k) => chartColors[k]);
+
+      if (categoryChart) {
+        categoryChart.data.labels = labels;
+        categoryChart.data.datasets[0].data = data;
+        categoryChart.data.datasets[0].backgroundColor = colors;
+        categoryChart.update();
+      } else {
+        categoryChart = new Chart(chartCanvas, {
+          type: 'doughnut',
+          data: {
+            labels,
+            datasets: [
+              {
+                data,
+                backgroundColor: colors,
+                borderWidth: 2,
+                borderColor: isDark ? '#1e293b' : '#f8fafc',
+              },
+            ],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '62%',
+            plugins: {
+              legend: {
+                position: 'right',
+                labels: {
+                  color: isDark ? '#cbd5e1' : '#475569',
+                  boxWidth: 12,
+                  padding: 12,
+                  font: { family: 'Inter', size: 12 },
+                },
+              },
+            },
+          },
+        });
+      }
+    }
+
+    function getVisibleExpenses() {
+      const q = searchQuery.trim().toLowerCase();
+
+      const filtered = expenses.filter((item) => {
+        const matchesCategory = activeFilter === 'All' || item.category === activeFilter;
+        const matchesSearch = !q || item.name.toLowerCase().includes(q);
+        return matchesCategory && matchesSearch;
+      });
+
+      return filtered.slice().sort((a, b) => {
+        if (sortBy === 'highest') return b.amount - a.amount;
+        if (sortBy === 'lowest') return a.amount - b.amount;
+        const dateCmp = (b.date || '').localeCompare(a.date || '');
+        return dateCmp !== 0 ? dateCmp : b.id - a.id;
+      });
+    }
+
+    function renderExpenses() {
+      expenseList.innerHTML = '';
+      let filteredTotal = 0;
+      const overallTotal = expenses.reduce((sum, item) => sum + item.amount, 0);
+
+      const visibleExpenses = getVisibleExpenses();
+
+      if (visibleExpenses.length === 0) {
+        if (expenses.length === 0) {
+          emptyState.textContent = 'No expenses yet. Add your first one above!';
+        } else if (searchQuery.trim()) {
+          emptyState.textContent = `No expenses matching "${searchQuery.trim()}".`;
+        } else {
+          emptyState.textContent = `No expenses in ${activeFilter} yet.`;
+        }
+        emptyState.classList.remove('hidden');
+      } else {
+        emptyState.classList.add('hidden');
+      }
+
+      visibleExpenses.forEach((item) => {
+        filteredTotal += item.amount;
+
+        const li = document.createElement('li');
+        li.className = 'py-2.5 text-sm';
+
+        if (editingId === item.id) {
+          const editBox = document.createElement('div');
+          editBox.className = 'bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl p-2.5 space-y-2';
+
+          const row1 = document.createElement('div');
+          row1.className = 'grid grid-cols-3 gap-2';
+
+          const editName = document.createElement('input');
+          editName.type = 'text';
+          editName.value = item.name;
+          editName.className = 'col-span-2 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 px-2.5 py-1.5 text-xs text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-500';
+
+          const editDate = document.createElement('input');
+          editDate.type = 'date';
+          editDate.value = item.date || getTodayISO();
+          editDate.className = 'rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 px-2 py-1.5 text-xs text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-500';
+
+          row1.appendChild(editName);
+          row1.appendChild(editDate);
+
+          const row2 = document.createElement('div');
+          row2.className = 'flex items-center gap-2';
+
+          const editAmount = document.createElement('input');
+          editAmount.type = 'number';
+          editAmount.step = '0.01';
+          editAmount.min = '0.01';
+          editAmount.value = item.amount;
+          editAmount.className = 'w-24 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 px-2.5 py-1.5 text-xs text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-500';
+
+          const editCategory = document.createElement('select');
+          editCategory.className = 'flex-1 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 px-2 py-1.5 text-xs text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-500';
+          ['Food', 'Transport', 'Study', 'Other'].forEach((cat) => {
+            const opt = document.createElement('option');
+            opt.value = cat;
+            opt.textContent = cat;
+            if (cat === item.category) opt.selected = true;
+            editCategory.appendChild(opt);
+          });
+
+          const saveBtn = document.createElement('button');
+          saveBtn.type = 'button';
+          saveBtn.textContent = 'Save';
+          saveBtn.className = 'text-xs font-medium text-white bg-emerald-600 hover:bg-emerald-700 px-2.5 py-1.5 rounded-lg transition-colors cursor-pointer';
+          saveBtn.addEventListener('click', () => {
+            const newName = editName.value.trim();
+            const newAmount = parseFloat(editAmount.value);
+            if (!newName || isNaN(newAmount) || newAmount <= 0) return;
+
+            item.name = newName;
+            item.amount = newAmount;
+            item.category = editCategory.value;
+            item.date = editDate.value || item.date;
+            editingId = null;
+            saveJSON(STORAGE_KEY, expenses);
+            renderExpenses();
+          });
+
+          const cancelBtn = document.createElement('button');
+          cancelBtn.type = 'button';
+          cancelBtn.textContent = 'Cancel';
+          cancelBtn.className = 'text-xs font-medium text-slate-600 dark:text-slate-300 bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 px-2.5 py-1.5 rounded-lg transition-colors cursor-pointer';
+          cancelBtn.addEventListener('click', () => {
+            editingId = null;
+            renderExpenses();
+          });
+
+          row2.appendChild(editAmount);
+          row2.appendChild(editCategory);
+          row2.appendChild(saveBtn);
+          row2.appendChild(cancelBtn);
+
+          editBox.appendChild(row1);
+          editBox.appendChild(row2);
+          li.appendChild(editBox);
+        } else {
+          const row = document.createElement('div');
+          row.className = 'flex items-center justify-between gap-3';
+
+          const leftDiv = document.createElement('div');
+          leftDiv.className = 'min-w-0';
+
+          const topRow = document.createElement('div');
+          topRow.className = 'flex items-center gap-2';
+
+          const nameSpan = document.createElement('span');
+          nameSpan.className = 'font-medium text-slate-700 dark:text-slate-200 truncate';
+          nameSpan.textContent = item.name;
+
+          const badge = document.createElement('span');
+          const badgeStyle = categoryColors[item.category] || categoryColors.Other;
+          badge.className = `text-xs font-medium px-2 py-0.5 rounded-full shrink-0 ${badgeStyle}`;
+          badge.textContent = item.category;
+
+          topRow.appendChild(nameSpan);
+          topRow.appendChild(badge);
+          leftDiv.appendChild(topRow);
+
+          if (item.date) {
+            const dateSpan = document.createElement('span');
+            dateSpan.className = 'block text-xs text-slate-400 dark:text-slate-500 mt-0.5';
+            dateSpan.textContent = formatShortDate(item.date);
+            leftDiv.appendChild(dateSpan);
+          }
+
+          const rightDiv = document.createElement('div');
+          rightDiv.className = 'flex items-center gap-1.5 shrink-0';
+
+          const amountSpan = document.createElement('span');
+          amountSpan.className = 'font-semibold text-slate-900 dark:text-white mr-1';
+          amountSpan.textContent = item.amount.toFixed(2);
+
+          const editBtn = document.createElement('button');
+          editBtn.type = 'button';
+          editBtn.className = 'text-xs font-medium text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 px-2 py-1 rounded-md transition-colors cursor-pointer';
+          editBtn.textContent = 'Edit';
+          editBtn.addEventListener('click', () => {
+            editingId = item.id;
+            renderExpenses();
+          });
+
+          const deleteBtn = document.createElement('button');
+          deleteBtn.type = 'button';
+          deleteBtn.className = 'text-xs font-medium text-rose-600 dark:text-rose-400 hover:text-rose-800 dark:hover:text-rose-300 hover:bg-rose-50 dark:hover:bg-rose-950/40 px-2 py-1 rounded-md transition-colors cursor-pointer';
+          deleteBtn.textContent = 'Delete';
+          deleteBtn.addEventListener('click', () => deleteExpense(item.id));
+
+          rightDiv.appendChild(amountSpan);
+          rightDiv.appendChild(editBtn);
+          rightDiv.appendChild(deleteBtn);
+
+          row.appendChild(leftDiv);
+          row.appendChild(rightDiv);
+          li.appendChild(row);
+        }
+
+        expenseList.appendChild(li);
+      });
+
+      totalLabel.textContent = activeFilter === 'All' ? 'Total' : `${activeFilter} Total`;
+      totalAmount.textContent = filteredTotal.toFixed(2);
+      updateBudgetBar(overallTotal);
+      updateChart();
+      updateFilterButtons();
+
+      if (expenses.length > 0) {
+        clearControls.classList.remove('hidden');
+      } else {
+        clearControls.classList.add('hidden');
+        clearBtn.classList.remove('hidden');
+        clearConfirmGroup.classList.add('hidden');
+      }
+    }
+
+    // ---- STUDY TRACKER FUNCTIONS ----
+    function deleteStudySession(id) {
+      studySessions = studySessions.filter((s) => s.id !== id);
+      saveJSON(STUDY_KEY, studySessions);
+      renderStudy();
+    renderHabits();
+    renderTasks();
+    renderScreen();
+    renderReports();
+    renderDailyReminder();
+    }
+
+    function renderStudy() {
+      studyList.innerHTML = '';
+      let totalMins = 0;
+
+      if (studySessions.length === 0) {
+        studyEmptyState.classList.remove('hidden');
+      } else {
+        studyEmptyState.classList.add('hidden');
+      }
+
+      studySessions.forEach((session) => {
+        totalMins += session.minutes;
+
+        const li = document.createElement('li');
+        li.className = 'flex items-center justify-between gap-3 py-2.5 text-sm';
+
+        const leftDiv = document.createElement('div');
+        leftDiv.className = 'min-w-0';
+
+        const subjectSpan = document.createElement('span');
+        subjectSpan.className = 'block font-medium text-slate-700 dark:text-slate-200 truncate';
+        subjectSpan.textContent = session.subject;
+
+        const dateSpan = document.createElement('span');
+        dateSpan.className = 'block text-xs text-slate-400 dark:text-slate-500 mt-0.5';
+        dateSpan.textContent = formatShortDate(session.date);
+
+        leftDiv.appendChild(subjectSpan);
+        leftDiv.appendChild(dateSpan);
+
+        const rightDiv = document.createElement('div');
+        rightDiv.className = 'flex items-center gap-2 shrink-0';
+
+        const minsBadge = document.createElement('span');
+        minsBadge.className = 'text-xs font-semibold px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-800 dark:bg-indigo-950/70 dark:text-indigo-300';
+        minsBadge.textContent = formatMinutes(session.minutes);
+
+        const deleteBtn = document.createElement('button');
+        deleteBtn.type = 'button';
+        deleteBtn.className = 'text-xs font-medium text-rose-600 dark:text-rose-400 hover:text-rose-800 dark:hover:text-rose-300 hover:bg-rose-50 dark:hover:bg-rose-950/40 px-2 py-1 rounded-md transition-colors cursor-pointer';
+        deleteBtn.textContent = 'Delete';
+        deleteBtn.addEventListener('click', () => deleteStudySession(session.id));
+
+        rightDiv.appendChild(minsBadge);
+        rightDiv.appendChild(deleteBtn);
+
+        li.appendChild(leftDiv);
+        li.appendChild(rightDiv);
+        studyList.appendChild(li);
+      });
+
+      studyTotalTime.textContent = formatMinutes(totalMins);
+      updateStudyGoalBar();
+      updateStudyChart();
+
+      if (studySessions.length > 0) {
+        studyClearControls.classList.remove('hidden');
+      } else {
+        studyClearControls.classList.add('hidden');
+        studyClearBtn.classList.remove('hidden');
+        studyClearConfirmGroup.classList.add('hidden');
+      }
+    }
+
+    function updateStudyChart() {
+      if (studySessions.length === 0 || typeof Chart === 'undefined') {
+        studyChartSection.classList.add('hidden');
+        if (studyChart) {
+          studyChart.destroy();
+          studyChart = null;
+        }
+        return;
+      }
+
+      studyChartSection.classList.remove('hidden');
+
+      const totalsBySubject = {};
+      studySessions.forEach((s) => {
+        const key = s.subject.trim() || 'Other';
+        totalsBySubject[key] = (totalsBySubject[key] || 0) + s.minutes;
+      });
+
+      const sorted = Object.entries(totalsBySubject).sort((a, b) => b[1] - a[1]);
+      const top = sorted.slice(0, 5);
+      const rest = sorted.slice(5).reduce((sum, [, mins]) => sum + mins, 0);
+      if (rest > 0) top.push(['Other', rest]);
+
+      const labels = top.map(([name]) => name);
+      const data = top.map(([, mins]) => mins);
+      const palette = ['#6366f1', '#0ea5e9', '#10b981', '#f59e0b', '#ec4899', '#64748b'];
+      const colors = labels.map((_, i) => palette[i % palette.length]);
+
+      if (studyChart) {
+        studyChart.data.labels = labels;
+        studyChart.data.datasets[0].data = data;
+        studyChart.data.datasets[0].backgroundColor = colors;
+        studyChart.update();
+      } else {
+        studyChart = new Chart(studyChartCanvas, {
+          type: 'doughnut',
+          data: {
+            labels,
+            datasets: [
+              {
+                data,
+                backgroundColor: colors,
+                borderWidth: 2,
+                borderColor: isDark ? '#1e293b' : '#f8fafc',
+              },
+            ],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '62%',
+            plugins: {
+              legend: {
+                position: 'right',
+                labels: {
+                  color: isDark ? '#cbd5e1' : '#475569',
+                  boxWidth: 12,
+                  padding: 12,
+                  font: { family: 'Inter', size: 12 },
+                },
+              },
+            },
+          },
+        });
+      }
+    }
+
+    function exportStudyToCSV() {
+      if (studySessions.length === 0) return;
+
+      const escapeCell = (val) => `"${String(val ?? '').replace(/"/g, '""')}"`;
+      const header = ['Date', 'Subject', 'Minutes'];
+      const rows = studySessions.map((s) => [
+        escapeCell(s.date || ''),
+        escapeCell(s.subject),
+        s.minutes,
+      ]);
+
+      const csvContent = [header.join(','), ...rows.map((r) => r.join(','))].join('\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `study_sessions_${getTodayISO()}.csv`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+    }
+
+    function updateStudyGoalBar() {
+      const today = getTodayISO();
+      const todayMins = studySessions
+        .filter((s) => s.date === today)
+        .reduce((sum, s) => sum + s.minutes, 0);
+
+      if (!studyGoal || studyGoal <= 0) {
+        studyGoalBar.style.width = '0%';
+        studyGoalStatus.textContent = 'Enter a daily goal (minutes) above.';
+        return;
+      }
+
+      const percent = Math.min((todayMins / studyGoal) * 100, 100);
+      studyGoalBar.style.width = `${percent}%`;
+
+      if (todayMins >= studyGoal) {
+        studyGoalBar.className = 'h-full bg-emerald-500 rounded-full transition-all duration-300';
+        studyGoalStatus.textContent = `Goal reached! ${formatMinutes(todayMins)} studied today (${percent.toFixed(0)}%).`;
+        studyGoalStatus.className = 'text-xs font-medium text-emerald-600 dark:text-emerald-400';
+      } else {
+        studyGoalBar.className = 'h-full bg-indigo-500 rounded-full transition-all duration-300';
+        studyGoalStatus.textContent = `${formatMinutes(todayMins)} of ${formatMinutes(studyGoal)} today (${percent.toFixed(0)}%).`;
+        studyGoalStatus.className = 'text-xs text-slate-600 dark:text-slate-300';
+      }
+    }
+
+    function updateTimerDisplay() {
+      const mins = String(Math.floor(timerSeconds / 60)).padStart(2, '0');
+      const secs = String(timerSeconds % 60).padStart(2, '0');
+      timerDisplay.textContent = `${mins}:${secs}`;
+    }
+
+    function stopTimerInterval() {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+    }
+
+    // ---- EVENT LISTENERS ----
+    tabExpense.addEventListener('click', () => {
+      activeMode = 'expense';
+      saveMode(activeMode);
+      applyMode();
+    });
+
+    tabStudy.addEventListener('click', () => {
+      activeMode = 'study';
+      saveMode(activeMode);
+      applyMode();
+    });
+
+    themeToggle.addEventListener('click', () => {
+      isDark = !isDark;
+      saveTheme(isDark);
+      applyTheme();
+    });
+
+    searchInput.addEventListener('input', () => {
+      searchQuery = searchInput.value;
+      renderExpenses();
+    });
+
+    sortSelect.addEventListener('change', () => {
+      sortBy = sortSelect.value;
+      renderExpenses();
+    });
+
+    budgetInput.addEventListener('input', () => {
+      const value = parseFloat(budgetInput.value);
+      budget = !isNaN(value) && value > 0 ? value : 0;
+      if (budget > 0) {
+        saveBudget(budget);
+      }
+      const overallTotal = expenses.reduce((sum, item) => sum + item.amount, 0);
+      updateBudgetBar(overallTotal);
+    });
+
+    filterButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activeFilter = btn.dataset.filter;
+        renderExpenses();
+      });
+    });
+
+    exportCsvBtn.addEventListener('click', exportToCSV);
+
+    clearBtn.addEventListener('click', () => {
+      clearBtn.classList.add('hidden');
+      clearConfirmGroup.classList.remove('hidden');
+    });
+
+    cancelClearBtn.addEventListener('click', () => {
+      clearConfirmGroup.classList.add('hidden');
+      clearBtn.classList.remove('hidden');
+    });
+
+    confirmClearBtn.addEventListener('click', () => {
+      expenses = [];
+      editingId = null;
+      saveJSON(STORAGE_KEY, expenses);
+      clearConfirmGroup.classList.add('hidden');
+      clearBtn.classList.remove('hidden');
+      renderExpenses();
+    });
+
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+
+      const name = nameInput.value.trim();
+      const amount = parseFloat(amountInput.value);
+      const category = categoryInput.value;
+      const date = dateInput.value || getTodayISO();
+
+      if (!name || isNaN(amount) || amount <= 0) {
+        errorMsg.textContent = 'Please enter a valid name and an amount greater than 0.';
+        errorMsg.classList.remove('hidden');
+        return;
+      }
+
+      errorMsg.classList.add('hidden');
+
+      expenses.push({
+        id: Date.now() + Math.random(),
+        name,
+        amount,
+        category,
+        date,
+      });
+
+      saveJSON(STORAGE_KEY, expenses);
+
+      nameInput.value = '';
+      amountInput.value = '';
+      nameInput.focus();
+
+      renderExpenses();
+    });
+
+    studyForm.addEventListener('submit', (event) => {
+      event.preventDefault();
+
+      const subject = studySubjectInput.value.trim();
+      const minutes = parseInt(studyMinutesInput.value, 10);
+      const date = studyDateInput.value || getTodayISO();
+
+      if (!subject || isNaN(minutes) || minutes <= 0) {
+        studyErrorMsg.textContent = 'Please enter a subject and minutes greater than 0.';
+        studyErrorMsg.classList.remove('hidden');
+        return;
+      }
+
+      studyErrorMsg.classList.add('hidden');
+
+      studySessions.unshift({
+        id: Date.now() + Math.random(),
+        subject,
+        minutes,
+        date,
+      });
+
+      saveJSON(STUDY_KEY, studySessions);
+
+      studySubjectInput.value = '';
+      studyMinutesInput.value = '';
+      studySubjectInput.focus();
+
+      renderStudy();
+    });
+
+    studyGoalInput.addEventListener('input', () => {
+      const val = parseInt(studyGoalInput.value, 10);
+      studyGoal = !isNaN(val) && val > 0 ? val : 0;
+      if (studyGoal > 0) saveStudyGoal(studyGoal);
+      updateStudyGoalBar();
+    });
+
+    function resetTimerUI() {
+      stopTimerInterval();
+      timerSeconds = timerMode === 'pomodoro' ? POMODORO_SECONDS : 0;
+      updateTimerDisplay();
+      timerStartBtn.textContent = 'Start';
+      timerStopBtn.classList.add('hidden');
+      timerResetBtn.classList.add('hidden');
+    }
+
+    function setTimerMode(mode) {
+      timerMode = mode;
+      timerDoneMsg.classList.add('hidden');
+      const activeCls = 'text-[11px] font-medium px-2 py-0.5 rounded-md transition-colors cursor-pointer bg-indigo-600 text-white';
+      const inactiveCls = 'text-[11px] font-medium px-2 py-0.5 rounded-md transition-colors cursor-pointer text-indigo-700 dark:text-indigo-300';
+      timerModeStopwatchBtn.className = mode === 'stopwatch' ? activeCls : inactiveCls;
+      timerModePomodoroBtn.className = mode === 'pomodoro' ? activeCls : inactiveCls;
+      resetTimerUI();
+    }
+
+    function logTimerSession(elapsedSeconds, defaultLabel) {
+      const loggedMinutes = Math.max(1, Math.round(elapsedSeconds / 60));
+      const subject = studySubjectInput.value.trim() || defaultLabel;
+      studySessions.unshift({
+        id: Date.now() + Math.random(),
+        subject,
+        minutes: loggedMinutes,
+        date: getTodayISO(),
+      });
+      saveJSON(STUDY_KEY, studySessions);
+      renderStudy();
+    }
+
+    timerModeStopwatchBtn.addEventListener('click', () => setTimerMode('stopwatch'));
+    timerModePomodoroBtn.addEventListener('click', () => setTimerMode('pomodoro'));
+
+    timerStartBtn.addEventListener('click', () => {
+      timerDoneMsg.classList.add('hidden');
+      if (timerInterval) {
+        stopTimerInterval();
+        timerStartBtn.textContent = 'Resume';
+      } else {
+        stopTimerInterval();
+        timerInterval = setInterval(() => {
+          if (timerMode === 'pomodoro') {
+            timerSeconds = Math.max(0, timerSeconds - 1);
+            updateTimerDisplay();
+            if (timerSeconds === 0) {
+              logTimerSession(POMODORO_SECONDS, 'Pomodoro Session');
+              timerDoneMsg.textContent = '25m Pomodoro complete! Logged to your study sessions.';
+              timerDoneMsg.classList.remove('hidden');
+              resetTimerUI();
+            }
+          } else {
+            timerSeconds += 1;
+            updateTimerDisplay();
+          }
+        }, 1000);
+        timerStartBtn.textContent = 'Pause';
+        timerStopBtn.classList.remove('hidden');
+        timerResetBtn.classList.remove('hidden');
+      }
+    });
+
+    timerStopBtn.addEventListener('click', () => {
+      const elapsed = timerMode === 'pomodoro' ? (POMODORO_SECONDS - timerSeconds) : timerSeconds;
+      logTimerSession(elapsed, timerMode === 'pomodoro' ? 'Pomodoro Session' : 'Focus Session');
+      resetTimerUI();
+    });
+
+    timerResetBtn.addEventListener('click', () => {
+      timerDoneMsg.classList.add('hidden');
+      resetTimerUI();
+    });
+
+    exportStudyCsvBtn.addEventListener('click', exportStudyToCSV);
+
+    studyClearBtn.addEventListener('click', () => {
+      studyClearBtn.classList.add('hidden');
+      studyClearConfirmGroup.classList.remove('hidden');
+    });
+
+    studyCancelClearBtn.addEventListener('click', () => {
+      studyClearConfirmGroup.classList.add('hidden');
+      studyClearBtn.classList.remove('hidden');
+    });
+
+    studyConfirmClearBtn.addEventListener('click', () => {
+      studySessions = [];
+      saveJSON(STUDY_KEY, studySessions);
+      studyClearConfirmGroup.classList.add('hidden');
+      studyClearBtn.classList.remove('hidden');
+      renderStudy();
+    });
+
+        // ---- HABIT TRACKER FUNCTIONS ----
+    function toggleHabitToday(id) {
+      const today = getTodayISO();
+      habits = habits.map((h) => {
+        if (h.id !== id) return h;
+        const dates = Array.isArray(h.completedDates) ? h.completedDates.slice() : [];
+        const idx = dates.indexOf(today);
+        if (idx >= 0) {
+          dates.splice(idx, 1);
+        } else {
+          dates.push(today);
+        }
+        return { ...h, completedDates: dates };
+      });
+      saveJSON(HABIT_KEY, habits);
+      renderHabits();
+    }
+
+    function deleteHabit(id) {
+      habits = habits.filter((h) => h.id !== id);
+      saveJSON(HABIT_KEY, habits);
+      renderHabits();
+    }
+
+    function renderHabits() {
+      const today = getTodayISO();
+      habitList.innerHTML = '';
+
+      if (habits.length === 0) {
+        habitEmptyState.classList.remove('hidden');
+      } else {
+        habitEmptyState.classList.add('hidden');
+      }
+
+      let doneTodayCount = 0;
+
+      habits.forEach((h) => {
+        const dates = Array.isArray(h.completedDates) ? h.completedDates : [];
+        const isDoneToday = dates.includes(today);
+        if (isDoneToday) doneTodayCount += 1;
+
+        const li = document.createElement('li');
+        li.className = 'flex items-center justify-between gap-3 py-2.5 text-sm';
+
+        const leftBtn = document.createElement('button');
+        leftBtn.type = 'button';
+        leftBtn.className = 'flex items-center gap-2.5 min-w-0 text-left cursor-pointer';
+        leftBtn.addEventListener('click', () => toggleHabitToday(h.id));
+
+        const checkBox = document.createElement('span');
+        checkBox.className = isDoneToday
+          ? 'w-5 h-5 rounded-md bg-amber-500 text-white flex items-center justify-center text-xs font-bold shrink-0'
+          : 'w-5 h-5 rounded-md border-2 border-slate-300 dark:border-slate-600 shrink-0';
+        checkBox.textContent = isDoneToday ? '✓' : '';
+
+        const nameSpan = document.createElement('span');
+        nameSpan.className = isDoneToday
+          ? 'font-medium text-slate-400 dark:text-slate-500 line-through truncate'
+          : 'font-medium text-slate-700 dark:text-slate-200 truncate';
+        nameSpan.textContent = h.name;
+
+        leftBtn.appendChild(checkBox);
+        leftBtn.appendChild(nameSpan);
+
+        const rightDiv = document.createElement('div');
+        rightDiv.className = 'flex items-center gap-2 shrink-0';
+
+        const streakBadge = document.createElement('span');
+        streakBadge.className = 'text-xs font-medium px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 dark:bg-amber-950/70 dark:text-amber-300';
+        streakBadge.textContent = `🔥 ${dates.length}d`;
+
+        const deleteBtn = document.createElement('button');
+        deleteBtn.type = 'button';
+        deleteBtn.className = 'text-xs font-medium text-rose-600 dark:text-rose-400 hover:text-rose-800 dark:hover:text-rose-300 hover:bg-rose-50 dark:hover:bg-rose-950/40 px-2 py-1 rounded-md transition-colors cursor-pointer';
+        deleteBtn.textContent = 'Delete';
+        deleteBtn.addEventListener('click', () => deleteHabit(h.id));
+
+        rightDiv.appendChild(streakBadge);
+        rightDiv.appendChild(deleteBtn);
+
+        li.appendChild(leftBtn);
+        li.appendChild(rightDiv);
+        habitList.appendChild(li);
+      });
+
+      habitTotalCount.textContent = `${doneTodayCount}/${habits.length}`;
+      const pct = habits.length > 0 ? Math.round((doneTodayCount / habits.length) * 100) : 0;
+      habitProgressText.textContent = `${pct}% done today`;
+    }
+
+    tabHabit.addEventListener('click', () => {
+      activeMode = 'habit';
+      saveMode(activeMode);
+      applyMode();
+    });
+
+    habitForm.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const name = habitNameInput.value.trim();
+      if (!name) return;
+
+      habits.push({
+        id: Date.now() + Math.random(),
+        name,
+        completedDates: [],
+      });
+      saveJSON(HABIT_KEY, habits);
+      habitNameInput.value = '';
+      habitNameInput.focus();
+      renderHabits();
+    });
+
+        // ---- TASK LIST FUNCTIONS ----
+    function toggleTask(id) {
+      tasks = tasks.map((t) => (t.id === id ? { ...t, completed: !t.completed } : t));
+      saveJSON(TASK_KEY, tasks);
+      renderTasks();
+    }
+
+    function deleteTask(id) {
+      tasks = tasks.filter((t) => t.id !== id);
+      saveJSON(TASK_KEY, tasks);
+      renderTasks();
+    }
+
+    function renderTasks() {
+      taskList.innerHTML = '';
+
+      if (tasks.length === 0) {
+        taskEmptyState.classList.remove('hidden');
+      } else {
+        taskEmptyState.classList.add('hidden');
+      }
+
+      let doneCount = 0;
+
+      tasks.forEach((t) => {
+        if (t.completed) doneCount += 1;
+
+        const li = document.createElement('li');
+        li.className = 'flex items-center justify-between gap-3 py-2.5 text-sm';
+
+        const leftBtn = document.createElement('button');
+        leftBtn.type = 'button';
+        leftBtn.className = 'flex items-center gap-2.5 min-w-0 text-left cursor-pointer';
+        leftBtn.addEventListener('click', () => toggleTask(t.id));
+
+        const checkBox = document.createElement('span');
+        checkBox.className = t.completed
+          ? 'w-5 h-5 rounded-md bg-sky-500 text-white flex items-center justify-center text-xs font-bold shrink-0'
+          : 'w-5 h-5 rounded-md border-2 border-slate-300 dark:border-slate-600 shrink-0';
+        checkBox.textContent = t.completed ? '✓' : '';
+
+        const titleSpan = document.createElement('span');
+        titleSpan.className = t.completed
+          ? 'font-medium text-slate-400 dark:text-slate-500 line-through truncate'
+          : 'font-medium text-slate-700 dark:text-slate-200 truncate';
+        titleSpan.textContent = t.title;
+
+        leftBtn.appendChild(checkBox);
+        leftBtn.appendChild(titleSpan);
+
+        const deleteBtn = document.createElement('button');
+        deleteBtn.type = 'button';
+        deleteBtn.className = 'text-xs font-medium text-rose-600 dark:text-rose-400 hover:text-rose-800 dark:hover:text-rose-300 hover:bg-rose-50 dark:hover:bg-rose-950/40 px-2 py-1 rounded-md transition-colors cursor-pointer shrink-0';
+        deleteBtn.textContent = 'Delete';
+        deleteBtn.addEventListener('click', () => deleteTask(t.id));
+
+        li.appendChild(leftBtn);
+        li.appendChild(deleteBtn);
+        taskList.appendChild(li);
+      });
+
+      const remaining = tasks.length - doneCount;
+      taskTotalCount.textContent = `${doneCount}/${tasks.length}`;
+      taskSummaryText.textContent = `${remaining} remaining`;
+      renderDailyReminder();
+    }
+
+    tabTask.addEventListener('click', () => {
+      activeMode = 'task';
+      saveMode(activeMode);
+      applyMode();
+    });
+
+    taskForm.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const title = taskTitleInput.value.trim();
+      if (!title) return;
+
+      tasks.unshift({
+        id: Date.now() + Math.random(),
+        title,
+        completed: false,
+      });
+      saveJSON(TASK_KEY, tasks);
+      taskTitleInput.value = '';
+      taskTitleInput.focus();
+      renderTasks();
+    });
+
+        // ---- SCREEN TIME FUNCTIONS ----
+    function deleteScreenLog(id) {
+      screenLogs = screenLogs.filter((entry) => entry.id !== id);
+      saveJSON(SCREEN_KEY, screenLogs);
+      renderScreen();
+    }
+
+    function updateScreenLimitBar(todayMins) {
+      if (!screenLimitHours || screenLimitHours <= 0) {
+        screenLimitBar.style.width = '0%';
+        screenLimitStatus.textContent = 'Enter a daily limit (hours) above.';
+        return;
+      }
+
+      const limitMins = screenLimitHours * 60;
+      const percent = Math.min((todayMins / limitMins) * 100, 100);
+      screenLimitBar.style.width = `${percent}%`;
+
+      if (todayMins > limitMins) {
+        screenLimitBar.className = 'h-full bg-rose-500 rounded-full transition-all duration-300';
+        screenLimitStatus.textContent = `Over limit by ${formatMinutes(todayMins - limitMins)} (${((todayMins / limitMins) * 100).toFixed(0)}% used)`;
+        screenLimitStatus.className = 'text-xs font-medium text-rose-600 dark:text-rose-400';
+      } else if (percent >= 80) {
+        screenLimitBar.className = 'h-full bg-amber-500 rounded-full transition-all duration-300';
+        screenLimitStatus.textContent = `${formatMinutes(limitMins - todayMins)} left of ${screenLimitHours}h limit (${percent.toFixed(0)}% used)`;
+        screenLimitStatus.className = 'text-xs font-medium text-amber-700 dark:text-amber-400';
+      } else {
+        screenLimitBar.className = 'h-full bg-emerald-500 rounded-full transition-all duration-300';
+        screenLimitStatus.textContent = `${formatMinutes(limitMins - todayMins)} left of ${screenLimitHours}h limit (${percent.toFixed(0)}% used)`;
+        screenLimitStatus.className = 'text-xs text-slate-600 dark:text-slate-300';
+      }
+    }
+
+    function renderScreen() {
+      const today = getTodayISO();
+      screenList.innerHTML = '';
+
+      if (screenLogs.length === 0) {
+        screenEmptyState.classList.remove('hidden');
+      } else {
+        screenEmptyState.classList.add('hidden');
+      }
+
+      let todayMins = 0;
+
+      screenLogs.forEach((entry) => {
+        if (entry.date === today) todayMins += entry.minutes;
+
+        const li = document.createElement('li');
+        li.className = 'flex items-center justify-between gap-3 py-2.5 text-sm';
+
+        const leftDiv = document.createElement('div');
+        leftDiv.className = 'min-w-0';
+
+        const appSpan = document.createElement('span');
+        appSpan.className = 'block font-medium text-slate-700 dark:text-slate-200 truncate';
+        appSpan.textContent = entry.app;
+
+        const dateSpan = document.createElement('span');
+        dateSpan.className = 'block text-xs text-slate-400 dark:text-slate-500 mt-0.5';
+        dateSpan.textContent = formatShortDate(entry.date);
+
+        leftDiv.appendChild(appSpan);
+        leftDiv.appendChild(dateSpan);
+
+        const rightDiv = document.createElement('div');
+        rightDiv.className = 'flex items-center gap-2 shrink-0';
+
+        const timeBadge = document.createElement('span');
+        timeBadge.className = 'text-xs font-semibold px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-800 dark:bg-rose-950/70 dark:text-rose-300';
+        timeBadge.textContent = formatMinutes(entry.minutes);
+
+        const deleteBtn = document.createElement('button');
+        deleteBtn.type = 'button';
+        deleteBtn.className = 'text-xs font-medium text-rose-600 dark:text-rose-400 hover:text-rose-800 dark:hover:text-rose-300 hover:bg-rose-50 dark:hover:bg-rose-950/40 px-2 py-1 rounded-md transition-colors cursor-pointer';
+        deleteBtn.textContent = 'Delete';
+        deleteBtn.addEventListener('click', () => deleteScreenLog(entry.id));
+
+        rightDiv.appendChild(timeBadge);
+        rightDiv.appendChild(deleteBtn);
+
+        li.appendChild(leftDiv);
+        li.appendChild(rightDiv);
+        screenList.appendChild(li);
+      });
+
+      screenTotalTime.textContent = formatMinutes(todayMins);
+      updateScreenLimitBar(todayMins);
+    }
+
+    tabScreen.addEventListener('click', () => {
+      activeMode = 'screen';
+      saveMode(activeMode);
+      applyMode();
+    });
+
+    screenLimitInput.addEventListener('input', () => {
+      const val = parseFloat(screenLimitInput.value);
+      screenLimitHours = !isNaN(val) && val > 0 ? val : 0;
+      if (screenLimitHours > 0) saveScreenLimit(screenLimitHours);
+      renderScreen();
+    });
+
+    screenForm.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const app = screenAppInput.value.trim();
+      const hrs = parseInt(screenHoursInput.value, 10) || 0;
+      const mins = parseInt(screenMinutesInput.value, 10) || 0;
+      const totalMinutes = hrs * 60 + mins;
+      const date = screenDateInput.value || getTodayISO();
+
+      if (!app || totalMinutes <= 0) {
+        screenErrorMsg.textContent = 'Please enter an app name and at least 1 minute.';
+        screenErrorMsg.classList.remove('hidden');
+        return;
+      }
+
+      screenErrorMsg.classList.add('hidden');
+
+      screenLogs.unshift({
+        id: Date.now() + Math.random(),
+        app,
+        minutes: totalMinutes,
+        date,
+      });
+
+      saveJSON(SCREEN_KEY, screenLogs);
+      screenAppInput.value = '';
+      screenHoursInput.value = '0';
+      screenMinutesInput.value = '30';
+      screenAppInput.focus();
+      renderScreen();
+    });
+
+        // ---- REPORTS & DAILY REMINDER FUNCTIONS ----
+    function isDateInPeriod(isoDate, period) {
+      if (!isoDate) return false;
+      const today = getTodayISO();
+      if (period === 'monthly') {
+        return isoDate.slice(0, 7) === today.slice(0, 7);
+      }
+      // 'weekly': last 7 days including today
+      const now = new Date();
+      const sevenDaysAgo = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 6);
+      const y = sevenDaysAgo.getFullYear();
+      const m = String(sevenDaysAgo.getMonth() + 1).padStart(2, '0');
+      const d = String(sevenDaysAgo.getDate()).padStart(2, '0');
+      const minISO = `${y}-${m}-${d}`;
+      return isoDate >= minISO && isoDate <= today;
+    }
+
+    function renderBreakdownRows(container, entries, total, formatFn, barColorClass) {
+      container.innerHTML = '';
+      if (total <= 0 || entries.length === 0) {
+        container.className = 'py-4 text-center';
+        const emptyP = document.createElement('p');
+        emptyP.className = 'text-xs text-slate-400 dark:text-slate-500';
+        emptyP.textContent = 'No data recorded for this period yet.';
+        container.appendChild(emptyP);
+        return;
+      }
+
+      const maxVal = Math.max(...entries.map(([, v]) => v));
+      container.className = 'flex items-end justify-around gap-3 pt-4 pb-1 border-b border-slate-200 dark:border-slate-700';
+
+      entries.forEach(([label, value]) => {
+        const pct = Math.round((value / total) * 100);
+        const heightPct = Math.max(Math.round((value / maxVal) * 100), 10);
+
+        const col = document.createElement('div');
+        col.className = 'flex-1 min-w-0 flex flex-col items-center';
+
+        const valSpan = document.createElement('span');
+        valSpan.className = 'text-[11px] font-semibold text-slate-700 dark:text-slate-200 mb-1.5 truncate max-w-full';
+        valSpan.textContent = formatFn(value);
+
+        const track = document.createElement('div');
+        track.className = 'w-full max-w-[44px] h-28 bg-slate-200/70 dark:bg-slate-700/60 rounded-t-lg flex items-end overflow-hidden';
+
+        const pillar = document.createElement('div');
+        pillar.className = `w-full rounded-t-lg transition-all duration-300 ${barColorClass}`;
+        pillar.style.height = `${heightPct}%`;
+
+        track.appendChild(pillar);
+
+        const labelSpan = document.createElement('span');
+        labelSpan.className = 'text-[11px] font-medium text-slate-700 dark:text-slate-200 mt-2 truncate max-w-full';
+        labelSpan.title = label;
+        labelSpan.textContent = label;
+
+        const pctSpan = document.createElement('span');
+        pctSpan.className = 'text-[10px] text-slate-400 dark:text-slate-500';
+        pctSpan.textContent = `${pct}%`;
+
+        col.appendChild(valSpan);
+        col.appendChild(track);
+        col.appendChild(labelSpan);
+        col.appendChild(pctSpan);
+        container.appendChild(col);
+      });
+    }
+
+    function renderReports() {
+      reportsPeriodBadge.textContent = reportPeriod === 'weekly' ? 'Weekly' : 'Monthly';
+      const activeCls = 'text-xs font-semibold px-3 py-1 rounded-md transition-colors cursor-pointer bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm';
+      const inactiveCls = 'text-xs font-semibold px-3 py-1 rounded-md transition-colors cursor-pointer text-slate-500 dark:text-slate-400';
+      reportWeeklyBtn.className = reportPeriod === 'weekly' ? activeCls : inactiveCls;
+      reportMonthlyBtn.className = reportPeriod === 'monthly' ? activeCls : inactiveCls;
+
+      // Expense report
+      const periodExpenses = expenses.filter((e) => isDateInPeriod(e.date, reportPeriod));
+      const expTotal = periodExpenses.reduce((sum, e) => sum + e.amount, 0);
+      const expByCat = {};
+      periodExpenses.forEach((e) => {
+        const cat = e.category || 'Other';
+        expByCat[cat] = (expByCat[cat] || 0) + e.amount;
+      });
+      const expEntries = Object.entries(expByCat).sort((a, b) => b[1] - a[1]);
+      reportExpenseTotal.textContent = expTotal.toFixed(2);
+      renderBreakdownRows(reportExpenseBreakdown, expEntries, expTotal, (v) => v.toFixed(2), 'bg-emerald-500');
+
+      // Study report
+      const periodStudy = studySessions.filter((st) => isDateInPeriod(st.date, reportPeriod));
+      const studyTotal = periodStudy.reduce((sum, st) => sum + st.minutes, 0);
+      const studyBySub = {};
+      periodStudy.forEach((st) => {
+        const sub = st.subject.trim() || 'Other';
+        studyBySub[sub] = (studyBySub[sub] || 0) + st.minutes;
+      });
+      const studyEntries = Object.entries(studyBySub).sort((a, b) => b[1] - a[1]);
+      reportStudyTotal.textContent = formatMinutes(studyTotal);
+      renderBreakdownRows(reportStudyBreakdown, studyEntries, studyTotal, (v) => formatMinutes(v), 'bg-indigo-500');
+
+      // Digital Wellbeing (Mobile) report
+      const periodScreen = screenLogs.filter((sc) => isDateInPeriod(sc.date, reportPeriod));
+      const screenTotal = periodScreen.reduce((sum, sc) => sum + sc.minutes, 0);
+      const daysInPeriod = reportPeriod === 'weekly' ? 7 : new Date().getDate();
+      const avgMinsPerDay = Math.round(screenTotal / Math.max(1, daysInPeriod));
+
+      const screenByApp = {};
+      periodScreen.forEach((sc) => {
+        const appName = sc.app.trim() || 'Other';
+        screenByApp[appName] = (screenByApp[appName] || 0) + sc.minutes;
+      });
+      const screenEntries = Object.entries(screenByApp).sort((a, b) => b[1] - a[1]);
+      reportScreenTotal.textContent = formatMinutes(screenTotal);
+      reportScreenAvg.textContent = `Daily avg: ${formatMinutes(avgMinsPerDay)} / day`;
+      renderBreakdownRows(reportScreenBreakdown, screenEntries, screenTotal, (v) => formatMinutes(v), 'bg-rose-500');
+    }
+
+    function renderDailyReminder() {
+      const unfinished = tasks.filter((t) => !t.completed);
+      let dismissedToday = false;
+      try {
+        dismissedToday = localStorage.getItem(REMINDER_DISMISS_KEY) === getTodayISO();
+      } catch (err) {}
+
+      if (unfinished.length === 0 || dismissedToday) {
+        dailyReminderBanner.classList.add('hidden');
+        return;
+      }
+
+      dailyReminderText.textContent = `Daily Reminder: ${unfinished.length} unfinished task${unfinished.length > 1 ? 's' : ''}`;
+      dailyReminderList.textContent = unfinished.map((t) => t.title).join(', ');
+      dailyReminderBanner.classList.remove('hidden');
+    }
+
+    tabReports.addEventListener('click', () => {
+      activeMode = 'reports';
+      saveMode(activeMode);
+      applyMode();
+    });
+
+    reportWeeklyBtn.addEventListener('click', () => {
+      reportPeriod = 'weekly';
+      renderReports();
+    });
+
+    reportMonthlyBtn.addEventListener('click', () => {
+      reportPeriod = 'monthly';
+      renderReports();
+    });
+
+    reminderViewTasksBtn.addEventListener('click', () => {
+      activeMode = 'task';
+      saveMode(activeMode);
+      applyMode();
+    });
+
+    reminderDismissBtn.addEventListener('click', () => {
+      try {
+        localStorage.setItem(REMINDER_DISMISS_KEY, getTodayISO());
+      } catch (err) {}
+      dailyReminderBanner.classList.add('hidden');
+    });
+
+        function offsetDateISO(daysAgo) {
+      const now = new Date();
+      const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - daysAgo);
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function loadSampleData() {
+      expenses = [
+        { id: 101, name: 'Lunch & Coffee', amount: 180, category: 'Food', date: offsetDateISO(0) },
+        { id: 102, name: 'Bus Fare', amount: 60, category: 'Transport', date: offsetDateISO(1) },
+        { id: 103, name: 'Physics Notebook', amount: 120, category: 'Study', date: offsetDateISO(2) },
+        { id: 104, name: 'Dinner with Friends', amount: 340, category: 'Food', date: offsetDateISO(4) },
+        { id: 105, name: 'Rickshaw Ride', amount: 45, category: 'Transport', date: offsetDateISO(5) },
+        { id: 106, name: 'Phone Recharge', amount: 150, category: 'Other', date: offsetDateISO(10) },
+        { id: 107, name: 'Groceries', amount: 420, category: 'Food', date: offsetDateISO(14) },
+      ];
+      studySessions = [
+        { id: 201, subject: 'Python Loops', minutes: 60, date: offsetDateISO(0) },
+        { id: 202, subject: 'Calculus Practice', minutes: 90, date: offsetDateISO(1) },
+        { id: 203, subject: 'Linux & Networking', minutes: 45, date: offsetDateISO(3) },
+        { id: 204, subject: 'Python Loops', minutes: 75, date: offsetDateISO(5) },
+        { id: 205, subject: 'Physics Ch. 3', minutes: 120, date: offsetDateISO(12) },
+      ];
+      if (tasks.length === 0) {
+        tasks = [
+          { id: 301, title: 'Finish math homework', completed: false },
+          { id: 302, title: 'Review Python notes', completed: true },
+        ];
+        saveJSON(TASK_KEY, tasks);
+      }
+      screenLogs = [
+        { id: 401, app: 'YouTube', minutes: 95, date: offsetDateISO(0) },
+        { id: 402, app: 'Instagram', minutes: 55, date: offsetDateISO(0) },
+        { id: 403, app: 'WhatsApp', minutes: 40, date: offsetDateISO(1) },
+        { id: 404, app: 'YouTube', minutes: 110, date: offsetDateISO(2) },
+        { id: 405, app: 'Gaming', minutes: 75, date: offsetDateISO(4) },
+        { id: 406, app: 'Instagram', minutes: 65, date: offsetDateISO(5) },
+        { id: 407, app: 'YouTube', minutes: 130, date: offsetDateISO(11) },
+      ];
+      saveJSON(STORAGE_KEY, expenses);
+      saveJSON(STUDY_KEY, studySessions);
+      saveJSON(SCREEN_KEY, screenLogs);
+      renderExpenses();
+      renderStudy();
+      renderTasks();
+      renderScreen();
+      renderReports();
+    }
+
+    loadSampleBtn.addEventListener('click', loadSampleData);
+
+    // Auto-populate example data once if everything is empty so the report is ready to preview
+    let alreadySeeded = false;
+    try {
+      alreadySeeded = localStorage.getItem(SEED_KEY) === '1';
+    } catch (err) {}
+    if (screenLogs.length === 0 && alreadySeeded) {
+      screenLogs = [
+        { id: 401, app: 'YouTube', minutes: 95, date: offsetDateISO(0) },
+        { id: 402, app: 'Instagram', minutes: 55, date: offsetDateISO(0) },
+        { id: 403, app: 'WhatsApp', minutes: 40, date: offsetDateISO(1) },
+        { id: 404, app: 'YouTube', minutes: 110, date: offsetDateISO(2) },
+        { id: 405, app: 'Gaming', minutes: 75, date: offsetDateISO(4) },
+        { id: 406, app: 'Instagram', minutes: 65, date: offsetDateISO(5) },
+        { id: 407, app: 'YouTube', minutes: 130, date: offsetDateISO(11) },
+      ];
+      saveJSON(SCREEN_KEY, screenLogs);
+    }
+    if (!alreadySeeded && expenses.length === 0 && studySessions.length === 0) {
+      loadSampleData();
+      activeMode = 'reports';
+      try {
+        localStorage.setItem(SEED_KEY, '1');
+      } catch (err) {}
+    }
+
+    // Initial setup
+    applyTheme();
+    applyMode();
+    renderExpenses();
+    renderStudy();
+  </script>
+</body>
+</html>
